@@ -1,0 +1,88 @@
+﻿@model IEnumerable<HomeCentral.Models.DatabaseModel>
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@inject IConfiguration configuration;
+
+
+
+@{
+    bool SelectionDefaultDatabase = false;
+    
+}
+<h1>Databases</h1>
+@if(Model.Where(data => data.IsDefault==true).Count() > 1)
+{
+   <div class="alert alert-warning" role="alert">
+        <strong>Warning!</strong> Multiple databases are configured. Please select the default database.
+    </div>
+}
+
+@foreach (var db in Model)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@db.Name</h5>            
+            <p class="card-text">Connection String: @db.ConnectionString</p>
+            <p class="card-text">Provider: @db.Provider</p>           
+            <form method="post" asp-action="DatabaseEnable">
+                <input type="hidden" name="Name" value="@db.IsDefault" />
+                <input type ="hidden" name="DatabaseName" value="@db.Name" />
+                <input type ="hidden" name="ConnectionString" value="@db.ConnectionString" />
+                <!--input type="checkbox" name="IsDefault" asp-for="@db.IsDefault" enabled onchange="this.form.submit()" /**----->
+            </form>
+        </div>
+    </div>    
+}
+<div>
+    <form method="post">
+    <select name="Source" id="source">
+        @foreach(var db in Model)
+        {
+            <option >
+                @db.Name
+            </option>
+        }
+    </select>
+    <p><span>Kopieer naar</span></p>
+       <select name="Destination" id="destination">
+        @foreach(var db in Model)
+        {
+            <option >
+                @db.Name
+            </option>
+        }
+    </select>
+
+    <button type="button" onclick="copyDatabase()" class="btn btn-primary">Kopieer database</button>
+    <p><span id="message"></span></p>
+    </form>
+</div>
+
+
+<script language="javascript">
+    async function copyDatabase() {                
+        var source = document.getElementById("source").value;
+        var destination = document.getElementById("destination").value; 
+        if(source != destination)
+        {
+           var response = await fetch("/admin/DatabasesCopy", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    source: document.getElementById("source").value,
+                    destination: document.getElementById("destination").value
+                })
+            });       
+            var responseText = await response.text();      
+            setMessage(responseText);
+
+        }else{
+            setMessage("Source and destination cannot be the same.");}
+    }
+    function setMessage(msg){
+        document.getElementById("message").textContent=msg;
+    }
+</script>

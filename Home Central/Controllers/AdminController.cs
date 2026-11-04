@@ -1,5 +1,7 @@
 ﻿using Home_Central.Data;
 using Home_Central.Models;
+using HomeCentral.Models;
+using HomeCentral.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,14 +11,69 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Home_Central.Controllers;
 
-[Authorize]
+//[Authorize]
 public class AdminController : Controller
 {
+    private readonly IConfiguration configuration;
     private readonly ApplicationDbContext context;    
     private readonly RoleViewModel roleViewModel = new RoleViewModel();
-    public AdminController(ApplicationDbContext context)
+    public class DatabasesInfo {
+        public string source { get; set; } = null!;
+        public string destination { get; set; } = null!;
+    }
+    public AdminController(ApplicationDbContext context,IConfiguration configuration)
     {
         this.context = context;
+        this.configuration = configuration;
+    }
+    public async Task<IActionResult> Databases()
+    {
+        List<DatabaseModel> databases = new List<DatabaseModel>();
+        configuration.GetSection("Databases").Bind(databases);
+        return View(databases);
+    }
+    [HttpPost]
+    public async Task<IActionResult> DatabasesCopy([FromBody] DatabasesInfo di)
+    {
+        List<DatabaseModel> databases = new List<DatabaseModel>();
+        string source = "";
+        string destination = "";
+        configuration.GetSection("Databases").Bind(databases);
+        var dbService = new DatabaseServicecs();
+        foreach(var db in databases)
+        {
+            if (db.Name == di.source) source = db.ConnectionString;
+            if (db.Name == di.destination) destination = db.ConnectionString;
+        }
+        var result = await dbService.CopyFromMariaDb(source, destination);
+        return Ok(result);        
+        //return View(nameof(Databases), databases);
+        //return Ok("Not copied");
+    }
+    [HttpPost]
+    public async Task<IActionResult> DatabaseEnable(string Name,bool IsDefault,string ConnectionString)
+    {
+        List<DatabaseModel> databases = new List<DatabaseModel>();
+        configuration.GetSection("Databases").Bind(databases);
+        foreach(var db in databases)
+        {
+            if(Name == null)
+            {
+                if(db.ConnectionString == ConnectionString)
+                {
+                    db.IsDefault = true;                    
+                }
+            }
+            else
+            {
+                if (db.Name == Name)
+                {
+                    db.IsDefault = true;
+                }
+            }
+            
+        }        
+        return View(nameof(Databases), databases);
     }
     public async Task<IActionResult> Index()
     {
