@@ -7,9 +7,11 @@ namespace Home_Central.Services;
 public class HomeService : IHomeService
 {
     private readonly HomeDbContext context;
+    private readonly ILogger<HomeService> logger;
     public HomeService(HomeDbContext context) 
     {
         this.context = context;
+        this.logger = logger;
     }
 
     public async Task DeleteHomeText(HomeText text)
@@ -20,14 +22,22 @@ public class HomeService : IHomeService
 
     public async Task<HomeText?> GetHomeTextAsync(int Id)
     {
-        var result = await context.HomeTexts.FindAsync(Id);
-        return result;
+        try
+        {
+            var result = await context.HomeTexts.FindAsync(Id);
+            return result;
+        } catch(Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving HomeText with Id {Id}", Id);
+            throw;
+        }
+
     }
 
     public async Task<IEnumerable<HomeText>> GetHomeTextsAsync()
     {
-        var result = await context.HomeTexts.ToListAsync();
-        return result;
+            var result = await context.HomeTexts.ToListAsync();
+            return result;
     }
 
     public async Task PostHomeText(HomeText text)

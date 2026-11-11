@@ -1,5 +1,7 @@
 ﻿using Microsoft.CodeAnalysis.FlowAnalysis.DataFlow.CopyAnalysis;
+#if NET8_0
 using MySqlConnector;
+#endif
 
 using Microsoft.Data.Sqlite;
 using System.Data;
@@ -14,7 +16,9 @@ public class DatabaseServicecs
     }
     public async Task<List<string>> CopyFromMariaDb(string source, string destination)
     {
+
         List<string> result = new List<string>();
+#if NET8_0
         string sqInsertString = "";
         string sqInsertStringFront = "";
         string sqInsertStringBack = "";
@@ -61,6 +65,7 @@ public class DatabaseServicecs
             dbInsertCmd.ExecuteNonQuery();
             data = dbSourceData.Read();
         }
+#endif
         return result;
     }   
 }

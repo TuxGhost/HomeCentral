@@ -14,24 +14,56 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using HomeCentral.Services;
 using HomeCentral.ConfigurationModels;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
+#if NET8
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.net8.json", optional: true, reloadOnChange: true)
+#endif
+#if NET10_0_OR_GREATER
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.net10.json", optional: true, reloadOnChange: true)
+#endif
+    .AddEnvironmentVariables();
+
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 // Add services to the container.
 string? connectionString=null;
-Database? database = builder.Configuration.GetSection("Databases:Default").Get<Database>();
-if (database != null) {
-    connectionString = database.connectionString;
-}
-if (connectionString == null)
-{
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+string? connectionStringApplication = null; // Use specific connectionstring for user management database (ApplicationDbContext) if specified in appsettings.json
+connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
         throw new InvalidOperationException("Could not connect to database");
+Database? database = builder.Configuration.GetSection("Databases:Default").Get<Database>();
+if (connectionString == null)
+{    
+    if (database != null)
+    {
+        connectionString = database.connectionString;
+    }
+    if (connectionString == null)
+    {
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+            throw new InvalidOperationException("Could not connect to database");
+    }
 }
+
+
 var connectionStringSqLite = builder.Configuration.GetConnectionString("Sqlite") ?? "";
-    
+// Use specific connectionstring for userManagement database (ApplicationDbContext) if specified in appsettings.json
+Database? ApplicationConnection = builder.Configuration.GetSection("Databases:Application").Get<Database>();
+if(ApplicationConnection != null)
+{
+    connectionStringApplication = ApplicationConnection.connectionString;
+}
+else
+{
+    connectionStringApplication = connectionString;
+}
+
+
 var logging = builder.Configuration.GetValue<string>("LoggingEnabled", "false");
 var swtKey = builder.Configuration.GetValue<string>("Jwt:SecretKey", "");
 
@@ -41,36 +73,93 @@ builder.Services.AddSingleton<IEmailSender,SmtpService>();
 //options.UseSqlite(connectionString,o => o.MaxBatchSize(20)));
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    switch (database?.provider.ToLower().Trim())
+    if (connectionStringApplication != null)
     {
-        case "mysql":
-            //options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
-            options.UseSqlite(connectionStringSqLite, o => o.MaxBatchSize(20));
-            break;
-        case "sqlite":
+#if NET8_0
+     
+        if (connectionString.ToLower().Contains(".db"))
+        {
             options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
-            break;
-        default:
+        }
+        else
+        {
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
-            //throw new InvalidOperationException($"Unsupported database provider: {database.provider}");
-            break;
-    }
+        }
+#else
+        options.UseSqlite(connectionString, o => {
+            o.MaxBatchSize(20);
+            o.MigrationsAssembly("HomeCentral.Migrations.SQLite");
+        });
+#endif
+    } else
+    {
+        switch (database?.provider.ToLower().Trim())
+        {
+            case "mysql":
+                //options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
+                options.UseSqlite(connectionStringSqLite, o => o.MaxBatchSize(20));
+                break;
+            case "sqlite":
+                options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
+                break;
+            default:
+#if NET8_0
+            options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
+#endif
+                //throw new InvalidOperationException($"Unsupported database provider: {database.provider}");
+                break;
+        }
+    }    
 }
 );
 //options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20)));
-builder.Services.AddDbContext<WoningDbContext>(options => { 
-    switch(database?.provider.ToLower().Trim())
+builder.Services.AddDbContext<WoningDbContext>(options => {
+
+
+    if (connectionString.ToLower().Contains(".db"))
     {
-        case "mysql":
-            options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
-            break;
-        case "sqlite":
-            options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
-            break;
-        default:
-            options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
-            //throw new InvalidOperationException($"Unsupported database provider: {database.provider}");
-            break;
+#if NET8_0
+        options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
+#endif
+#if NET10_0
+        options.UseSqlite(connectionString, o => {
+            o.MaxBatchSize(20);
+            o.MigrationsAssembly("HomeCentral.Migrations.SQLite");
+        });
+#endif
+    }
+    else
+    {
+        switch (database?.provider.ToLower().Trim())
+        {
+            case "mysql":
+#if NET8_0
+            if (connectionString.ToLower().Contains(".db"))
+            {
+                options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
+            }
+            else {
+                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
+            }                
+#endif
+                break;
+            case "sqlite":
+                options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
+                break;
+            default:
+#if NET8_0
+            if (connectionString.ToLower().Contains(".db"))
+            {
+                options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
+            }
+            else
+            {
+                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20));
+            }
+#endif
+                //throw new InvalidOperationException($"Unsupported database provider: {database.provider}");
+                break;
+        }
     }    
 });
 if(connectionStringSqLite != "")
@@ -99,17 +188,22 @@ builder.Services.AddControllersWithViews()
 // enable logging depending on  value in appsettings.json (not standard)
 if (logging == "true")
 {
+#if NET8_0
     builder.Services.AddDbContext<HomeDbContext>(options =>
         //options.UseSqlite(connectionString)
+
         options.UseMySql(connectionString,ServerVersion.AutoDetect(connectionString))
+
         .LogTo(Console.WriteLine ,
             new[] { DbLoggerCategory.Database.Command.Name } ,
             Microsoft.Extensions.Logging.LogLevel.Information,
             Microsoft.EntityFrameworkCore.Diagnostics.DbContextLoggerOptions.Level | 
             Microsoft.EntityFrameworkCore.Diagnostics.DbContextLoggerOptions.LocalTime)
         .EnableSensitiveDataLogging()
+
     );
-    builder.Services.AddDbContext<HomeDbContextUpdate>(options =>        
+    builder.Services.AddDbContext<HomeDbContextUpdate>(options =>
+
         options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))
         .LogTo(Console.WriteLine,
             new[] { DbLoggerCategory.Database.Command.Name },
@@ -117,25 +211,56 @@ if (logging == "true")
             Microsoft.EntityFrameworkCore.Diagnostics.DbContextLoggerOptions.Level |
             Microsoft.EntityFrameworkCore.Diagnostics.DbContextLoggerOptions.LocalTime)
         .EnableSensitiveDataLogging()
+
     );
+#endif
 } else
 {
     builder.Services.AddDbContext<HomeDbContext>(options =>
     {
-        switch (database?.provider.ToLower().Trim())
+        if (connectionString != null)
         {
-            case "mysql":
+            if (connectionStringApplication.ToLower().Contains(".db"))
+            {
+#if NET8_0
+                options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
+#endif
+#if NET10_0
+                options.UseSqlite(connectionString, o => {
+                    o.MaxBatchSize(20);
+                    o.MigrationsAssembly("HomeCentral.Migrations.SQLite");
+                }); 
+#endif
+            }
+            else
+            {
+#if NET8_0
                 options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
-                break;
-            case "sqlite":
-                options.UseSqlite(connectionString);
-                break;
-            default:
+#endif
+            }
+                
+        } else
+        {
+            switch (database?.provider.ToLower().Trim())
+            {
+                case "mysql":
+#if NET8_0
                 options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
-                //throw new InvalidOperationException($"Unsupported database provider: {database.provider}");
-                break;
+#endif
+                    break;
+                case "sqlite":
+                    options.UseSqlite(connectionString);
+                    break;
+                default:
+#if NET8_0
+                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+#endif
+                    //throw new InvalidOperationException($"Unsupported database provider: {database.provider}");
+                    break;
+            }
         }
-    }   
+    }
+            
     );
 }
 
@@ -169,6 +294,8 @@ builder.Services.AddAuthentication(options =>
             ClockSkew = TimeSpan.Zero
         };
     });
+builder.Services.AddProblemDetails();
+
 builder.Services.AddAuthorization();
 builder.Services.AddControllersWithViews();
 
@@ -219,6 +346,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+app.UseStaticFiles("/ui5");
 
 // initialize database 
 using (var scope = app.Services.CreateScope())
@@ -226,13 +354,23 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        var context = services.GetRequiredService<ApplicationDbContext>();
+        var context = services.GetRequiredService<ApplicationDbContext>();        
+        var homeContext = services.GetRequiredService<HomeDbContext>();        
+        var woningContext = services.GetRequiredService<WoningDbContext>();
+#if NET8_0
         context.Database.Migrate();
-        var homeContext = services.GetRequiredService<HomeDbContext>();
         homeContext.Database.Migrate();
-//        var homeContextUpdate = services.GetRequiredService<HomeDbContextUpdate>();
-//        homeContextUpdate.Database.EnsureCreated();
-//        homeContextUpdate.Database.Migrate();
+        woningContext.Database.Migrate();
+#endif
+#if NET10_0_OR_GREATER
+        //context.Database.Migrate();
+        //homeContext.Database.Migrate();
+        //woningContext.Database.Migrate();
+#endif
+
+        //        var homeContextUpdate = services.GetRequiredService<HomeDbContextUpdate>();
+        //        homeContextUpdate.Database.EnsureCreated();
+        //        homeContextUpdate.Database.Migrate();
 
         //var applicationDbContext = services.GetRequiredService<ApplicationDbContextSqlite>();
         //applicationDbContext.Database.Migrate();

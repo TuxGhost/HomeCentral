@@ -1,0 +1,21 @@
+{
+  "name": "homecentral-ui5",
+  "version": "1.0.0",
+  "description": "SAP Fiori ",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "serve": "npm --prefix ../be.peterkuda.homecentral ui5 serve",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "version": "ui5 --version",
+    "init": "ui5 init",
+    "build": "ui5 build --clean-dest --all --dest \"../Home Central/wwwroot/ui5\" --verbose"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^4.0.72",
+    "generator-easy-ui5": "^3.11.0",
+    "yo": "^7.0.1"
+  }
+}
