@@ -1,0 +1,12 @@
+{
+  "name": "home-central",
+  "version": "1.0.0",
+  "description": "Home Central",
+  "license": "MIT",
+  "author": "Peter Kuda",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
