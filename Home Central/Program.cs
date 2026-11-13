@@ -121,7 +121,7 @@ builder.Services.AddDbContext<WoningDbContext>(options => {
 #if NET8_0
         options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
 #endif
-#if NET10_0
+#if NET10_0_OR_GREATER
         options.UseSqlite(connectionString, o => {
             o.MaxBatchSize(20);
             o.MigrationsAssembly("HomeCentral.Migrations.SQLite");
@@ -225,7 +225,7 @@ if (logging == "true")
 #if NET8_0
                 options.UseSqlite(connectionString, o => o.MaxBatchSize(20));
 #endif
-#if NET10_0
+#if NET10_0_OR_GREATER
                 options.UseSqlite(connectionString, o => {
                     o.MaxBatchSize(20);
                     o.MigrationsAssembly("HomeCentral.Migrations.SQLite");
@@ -357,6 +357,7 @@ using (var scope = app.Services.CreateScope())
         var context = services.GetRequiredService<ApplicationDbContext>();        
         var homeContext = services.GetRequiredService<HomeDbContext>();        
         var woningContext = services.GetRequiredService<WoningDbContext>();
+
 #if NET8_0
         context.Database.Migrate();
         homeContext.Database.Migrate();
