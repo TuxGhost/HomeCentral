@@ -7,10 +7,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Peter Kuda - Personlijk intro website"/>
     <title>@ViewData["Title"] - Peter Kuda</title>
     <!--link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />-->
     <link rel="stylesheet" href="~/dist/homecentral.Bootstrap.css"/>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />    
+    <!--link rel="stylesheet" href="~/css/site.css" asp-append-version="true" /-->    
 </head>
 <body>
     <header>
@@ -46,24 +47,33 @@
             &copy; 2023 -2026 - Peter Kuda 
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <!--script src="~/lib/jquery/dist/jquery.min.js"></!--script-->
     <!--script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></!--script>-->
-    <script src="~/dist/homecentral.iife.js" ></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/dist/homecentral.Bootstrap.iife.js" ></script>
+    <!--script src="~/js/site.js" asp-append-version="true"></!--script-->
     <script>
         function applyStoredTheme(){
             const theme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-bs-theme',theme);
-            document.getElementById('theme-switcher',theme).textContent= theme === 'dark' ? 'light' : 'dark';
+            const switcher = document.getElementById('theme-switcher');
+            if (switcher) {
+                switcher.textContent = theme === 'dark' ? 'light' : 'dark';
+            }            
         }
         const switchButton = document.getElementById('theme-switcher');
-        switchButton.addEventListener('click', () => {                
-            const htmlElement = document.querySelector('html');
-            const currentTheme = htmlElement.getAttribute('data-bs-theme');            
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            localStorage.setItem('theme',newTheme);
-            applyStoredTheme();                        
-        });
+        if (switchButton) {
+            switchButton.addEventListener('click', () => {
+                const htmlElement = document.querySelector('html');
+                if (htmlElement) {
+                    const currentTheme = htmlElement.getAttribute('data-bs-theme');
+                    if (currentTheme) {
+                        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                        localStorage.setItem('theme', newTheme);
+                        applyStoredTheme();
+                    }
+                }                                
+            });
+        }        
         applyStoredTheme();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
