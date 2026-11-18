@@ -41,14 +41,15 @@ if (connectionString == null)
 {    
     if (database != null)
     {
-        connectionString = database.connectionString;
+        connectionString ??= database.connectionString!;
     }
     if (connectionString == null)
     {
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+        connectionString ??= builder.Configuration.GetConnectionString("DefaultConnection") ??
             throw new InvalidOperationException("Could not connect to database");
     }
 }
+
 
 
 var connectionStringSqLite = builder.Configuration.GetConnectionString("Sqlite") ?? "";
@@ -172,10 +173,10 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
     var supportedCultures = new List<CultureInfo>
     {
-        new CultureInfo("en"),
-        new CultureInfo("en-US"),
-        new CultureInfo("nl"),
-        new CultureInfo("nl-BE"),
+        new ("en"),
+        new ("en-US"),
+        new ("nl"),
+        new ("nl-BE"),
     };
     options.SupportedCultures = supportedCultures;
     options.SupportedUICultures = supportedCultures;
@@ -290,7 +291,7 @@ builder.Services.AddAuthentication(options =>
             ValidateAudience = false,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(swtKey)),
+            IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(swtKey!)),
             ClockSkew = TimeSpan.Zero
         };
     });
@@ -328,8 +329,8 @@ app.Use(async (context, next) =>
     var requestCultureFeature = context.Features.Get<IRequestCultureFeature>();    
     if(requestCultureFeature != null)
     {
-        var currentCulture = context.Features.Get<IRequestCultureFeature>().RequestCulture.Culture;
-        var currentUICulture = context.Features.Get<IRequestCultureFeature>().RequestCulture.UICulture;
+        var currentCulture = context!.Features.Get<IRequestCultureFeature>()!.RequestCulture.Culture;
+        var currentUICulture = context!.Features.Get<IRequestCultureFeature>()!.RequestCulture.UICulture;
         //console.writeline(localizer!.tostring());
         //console.writeline($"current culture : {cultureinfo.currentculture.name} , {cultureinfo.currentuiculture.name}");
         //console.writeline($"{requestculture.culture.name} , {requestculture.uiculture.name}");

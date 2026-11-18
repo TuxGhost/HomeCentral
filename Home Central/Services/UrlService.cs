@@ -25,7 +25,7 @@ public class UrlService : IUrlService
     {
         try { 
             var r = dbContext.Linken.Where(x => x.Id == id).FirstOrDefault();
-            dbContext.Linken.Remove(r);
+            dbContext.Linken.Remove(r!);
             var result = await  dbContext.SaveChangesAsync();
         } catch(Exception ex)
         {

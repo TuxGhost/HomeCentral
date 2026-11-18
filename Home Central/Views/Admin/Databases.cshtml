@@ -7,7 +7,7 @@
 
 
 @{
-    bool SelectionDefaultDatabase = false;
+    //bool SelectionDefaultDatabase = false;
     
 }
 <h1>Databases</h1>
@@ -62,27 +62,32 @@
 
 <script language="javascript">
     async function copyDatabase() {                
-        var source = document.getElementById("source").value;
-        var destination = document.getElementById("destination").value; 
-        if(source != destination)
-        {
-           var response = await fetch("/admin/DatabasesCopy", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    source: document.getElementById("source").value,
-                    destination: document.getElementById("destination").value
-                })
-            });       
-            var responseText = await response.text();      
-            setMessage(responseText);
+        const sourceTag = document.getElementById("source");
+        const destinationTag = document.getElementById("destination");
+        if (sourceTag && destinationTag)  {
+            const source = (sourceTag as HTMLInputElement).value;
+            const destination = (sourceTag as HTMLInputElement).value;
+            if (source != destination) {
+                var response = await fetch("/admin/DatabasesCopy", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        source: source,
+                        destination: destination
+                    })
+                });
+                var responseText = await response.text();
+                setMessage(responseText);
 
-        }else{
-            setMessage("Source and destination cannot be the same.");}
+            } else {
+                setMessage("Source and destination cannot be the same.");
+            }
+
+        }                
     }
-    function setMessage(msg){
-        document.getElementById("message").textContent=msg;
+    function setMessage(msg: string){
+        document.getElementById("message")!.textContent=msg;
     }
 </script>

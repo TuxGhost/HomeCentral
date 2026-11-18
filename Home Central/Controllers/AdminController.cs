@@ -105,17 +105,22 @@ public class AdminController : Controller
     }
     public  async Task<IActionResult> UserDetail(string Id)
     {
-        IdentityUserModel user = new IdentityUserModel();        
-        user.User = await context.Users.FindAsync(Id)!;
-        if(user.User != null)
+        IdentityUserModel user = new IdentityUserModel();
+        user.User = await context.Users.FindAsync(Id)
+            ?? throw new InvalidOperationException("User not found");
+        if(context!= null)
         {
-            user.Roles = await context.UserRoles
-                .Where(ur => ur.UserId ==  Id)
-                .Join(context.Roles, ur => ur.RoleId , r=> r.Id , (ur,r) => r.Name)
-                .ToListAsync();
+            if (user.User != null)
+            {
+                user.Roles = await context!.UserRoles
+                    .Where(ur => ur.UserId == Id)
+                    .Join(context.Roles, ur => ur.RoleId!, r => r.Id!, (ur, r) => r.Name!)
+                    .ToListAsync();
 
+            }
+            user.AvailableRoles = await context.Roles.ToListAsync();
         }
-        user.AvailableRoles = await context.Roles.ToListAsync();
+        
         return View(user);
     }
     
@@ -137,7 +142,7 @@ public class AdminController : Controller
         var dbRole = await context.Roles.Where(r => r.Name == rolename).FirstOrDefaultAsync();
         var nw = new IdentityUserRole<string>
         {
-            RoleId = dbRole.Id.ToString(),
+            RoleId = dbRole!.Id.ToString(),
             UserId = userid
         };
         context.UserRoles.Remove(nw);

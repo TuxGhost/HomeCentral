@@ -8,7 +8,7 @@ public class HomeService : IHomeService
 {
     private readonly HomeDbContext context;
     private readonly ILogger<HomeService> logger;
-    public HomeService(HomeDbContext context) 
+    public HomeService(HomeDbContext context,ILogger<HomeService> logger) 
     {
         this.context = context;
         this.logger = logger;

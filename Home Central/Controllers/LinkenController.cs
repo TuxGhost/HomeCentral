@@ -41,11 +41,11 @@ public class LinkenController : Controller
         if(ModelState.IsValid)
         {
             var url = collection["Url"];
-            var name = collection["Name"];
+            var name = collection["Name"];          
             Linken link = new Linken()
             {
-                Name = name,
-                Url = url,
+                Name = name!,
+                Url = url!,
             };
             _urlService.Post(link);
         }

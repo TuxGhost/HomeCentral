@@ -63,7 +63,7 @@ public class UsersController : ControllerBase
         // Implement your login logic here
         // Validate the user's credentials and generate a token if valid
         var user = context.Users.FirstOrDefault(u => u.Email == model.Username);
-        if(user == null || !new PasswordHasher<IdentityUser>().VerifyHashedPassword(user, user.PasswordHash, model.Password).Equals(PasswordVerificationResult.Success))
+        if(user == null || !new PasswordHasher<IdentityUser>().VerifyHashedPassword(user, user.PasswordHash!, model.Password).Equals(PasswordVerificationResult.Success))
         {
                 return Unauthorized();
         }
@@ -78,14 +78,14 @@ public class UsersController : ControllerBase
     private string GenerateJwtToken(IdentityUser user)
     {        
         var secretKey = configuration["Jwt:SecretKey"];
-        var key = System.Text.Encoding.ASCII.GetBytes(secretKey);
+        var key = System.Text.Encoding.ASCII.GetBytes(secretKey!);
         var tokenHandler = new JwtSecurityTokenHandler();        
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(new Claim[]
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Email, user.Email)
+                new Claim(ClaimTypes.Email, user.Email!)
             }),
             Expires = DateTime.UtcNow.AddDays(7),
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)

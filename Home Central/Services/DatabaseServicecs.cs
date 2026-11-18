@@ -19,7 +19,7 @@ public class DatabaseServicecs
 
         List<string> result = new List<string>();
 #if NET8_0
-        string sqInsertString = "";
+        ///string sqInsertString = "";
         string sqInsertStringFront = "";
         string sqInsertStringBack = "";
         //SqliteCommand dbInsertCmd = null;

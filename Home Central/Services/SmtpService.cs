@@ -29,10 +29,10 @@ public class SmtpService : IEmailSender
         string noreply = _config.GetValue<string>("smtp:noreply") ?? "noreply@localhost";
         if (_smtpClient == null)
         {
-            int port = int.Parse(_config.GetValue<string>("smtp:port"));
-            string host = _config.GetValue<string>("smtp:host");
-            string user = _config.GetValue<string>("smtp:user");
-            string password = _config.GetValue<string>("smtp:Password");
+            int port = int.Parse(_config.GetValue<string>("smtp:port")!);
+            string host = _config.GetValue<string>("smtp:host")!;
+            string user = _config.GetValue<string>("smtp:user")!;
+            string password = _config.GetValue<string>("smtp:Password")!;
             
             bool ssl = _config.GetValue<bool>("smtp:ssl", true);
             if (user != null) {
@@ -41,7 +41,7 @@ public class SmtpService : IEmailSender
                     UseDefaultCredentials = ssl,
                     DeliveryMethod = SmtpDeliveryMethod.Network,
                     EnableSsl = true,
-                    Host = host,
+                    Host = host!,
                     Port = port,
                     Credentials = new NetworkCredential(user, password)
                 };
@@ -52,7 +52,7 @@ public class SmtpService : IEmailSender
                     UseDefaultCredentials = false,
                     DeliveryMethod = SmtpDeliveryMethod.Network,
                     EnableSsl = false,
-                    Host = host,
+                    Host = host!,
                     Port = port,
                     //Credentials = new NetworkCredential(user, password)
 
