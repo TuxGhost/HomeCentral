@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-Home_Central-e4c557d2-b884-4c16-89e5-5769d1bd8136</UserSecretsId>
     <RootNamespace>HomeCentral</RootNamespace>
-    <VersionPrefix>2.1.0</VersionPrefix>    
+    <VersionPrefix>2.2.0</VersionPrefix>    
   </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <LangVersion>12</LangVersion>
@@ -46,6 +46,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.1" />
+    <ProjectReference Include="..\HomeCentral.Data\HomeCentral.Data.csproj" />
+    <ProjectReference Include="..\HomeCentral.Data.SQLite\HomeCentral.Data.SQLite.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="11.0.0" />
@@ -59,6 +61,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <ProjectReference Include="..\HomeCentral.Data\HomeCentral.Data.csproj" />
+    <ProjectReference Include="..\HomeCentral.Data.SQLite\HomeCentral.Data.SQLite.csproj" />
   </ItemGroup>
  
   <ItemGroup>
@@ -113,6 +117,6 @@
 
   <ItemGroup>
     <None Include="Data\ApplicationDbContextSqlite.cs" />
-  </ItemGroup>
+  </ItemGroup>  
   
 </Project>

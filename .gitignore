@@ -374,3 +374,12 @@ FodyWeavers.xsd
 /Home Central/wwwroot/ui5
 /Home Central/appsettings.Development.net10.json
 /Home Central/appsettings.Development.net8.json
+/dotnet/HomeCentral/wwwroot/dist
+/dotnet/HomeCentral/wwwroot/lib/bootstrap/dist
+/dotnet/HomeCentral/wwwroot/lib/jquery
+/dotnet/HomeCentral/appsettings.Development.json
+/dotnet/HomeCentral/appsettings.Development.net10.json
+/dotnet/HomeCentral/appsettings.Development.net8.json
+/dotnet/HomeCentral/appsettings.json
+/scripts/.vscode/settings.json
+/tools/.vscode/settings.json

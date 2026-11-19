@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Net.Mail;
 using Microsoft.AspNetCore.Mvc.Localization;
 using Microsoft.AspNetCore.Mvc.Razor;
@@ -14,7 +15,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using HomeCentral.Services;
 using HomeCentral.ConfigurationModels;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+#if NET10_0_OR_GREATER
+using HomeCentral.Core.Entities;
+#endif
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -113,6 +117,45 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }    
 }
 );
+/// New DbContext
+/// 
+#if NET10_0_OR_GREATER
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    if (connectionString.ToLower().Contains(".db"))
+    {
+        options.UseSqlite(connectionString, o =>
+        {
+            o.MaxBatchSize(20);
+            o.MigrationsAssembly("HomeCentral.Data.SQLite");
+
+        }).ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
+    }
+});
+builder.Services.AddDbContext<HomeCentralDbContext>(options =>
+{
+    if (connectionString.ToLower().Contains(".db"))
+    {
+        options.UseSqlite(connectionString, o =>
+        {
+            o.MaxBatchSize(20);
+            o.MigrationsAssembly("HomeCentral.Data.SQLite");
+        });
+    }
+});
+builder.Services.AddDbContext<HouseDbContext>(options =>
+{
+    if (connectionString.ToLower().Contains(".db"))
+    {
+        options.UseSqlite(connectionString, o =>
+        {
+            o.MaxBatchSize(20);
+            o.MigrationsAssembly("HomeCentral.Data.SQLite");
+        });
+    }
+});
+#endif
+
 //options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), o => o.MaxBatchSize(20)));
 builder.Services.AddDbContext<WoningDbContext>(options => {
 
@@ -272,6 +315,12 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationDbContext>();
+#if NET10_0_OR_GREATER
+builder.Services.AddIdentityCore<AppUser>(options =>
+    options.SignIn.RequireConfirmedAccount = true)
+    .AddEntityFrameworkStores<AppDbContext>();
+#endif
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = IdentityConstants.ApplicationScheme;
@@ -355,19 +404,39 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
+#if NET8_0
         var context = services.GetRequiredService<ApplicationDbContext>();        
         var homeContext = services.GetRequiredService<HomeDbContext>();        
         var woningContext = services.GetRequiredService<WoningDbContext>();
 
-#if NET8_0
+
         context.Database.Migrate();
         homeContext.Database.Migrate();
         woningContext.Database.Migrate();
 #endif
-#if NET10_0_OR_GREATER
+#if NET10_0_OR_GREATER        
         //context.Database.Migrate();
         //homeContext.Database.Migrate();
         //woningContext.Database.Migrate();
+        var appDbContext = services.GetRequiredService<AppDbContext>();
+        appDbContext.Database.Migrate();
+        var homeDbContext = services.GetRequiredService<HomeCentralDbContext>();
+        homeDbContext.Database.Migrate();
+        var houseDbContext = services.GetRequiredService<HouseDbContext>(); // Migration not yet created. @deprecated ?
+        houseDbContext.Database.Migrate();
+
+        var userManager = services.GetRequiredService<UserManager<AppUser>>();
+        if(await userManager.FindByEmailAsync("root@localhost") is null)
+        {
+            var user = new AppUser
+            {
+                UserName = "root@localhost",
+                Email = "root@localhost",
+                EmailConfirmed = true
+            };
+            var result = await userManager.CreateAsync(user, "Administrator123!");
+            if (!result.Succeeded) throw new InvalidOperationException("Creation administror cancelled");
+        }
 #endif
 
         //        var homeContextUpdate = services.GetRequiredService<HomeDbContextUpdate>();
@@ -381,7 +450,7 @@ using (var scope = app.Services.CreateScope())
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while migrating the database.");
-    }
+     }
 }
 
 app.Run();
