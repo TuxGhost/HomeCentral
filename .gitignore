@@ -383,3 +383,5 @@ FodyWeavers.xsd
 /dotnet/HomeCentral/appsettings.json
 /scripts/.vscode/settings.json
 /tools/.vscode/settings.json
+/dotnet/homecentral/wwwroot
+/Home Central/wwwroot/dist

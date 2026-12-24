@@ -1,10 +1,10 @@
 {
  "libraries": [
     {
-        "package": "bootstrap",
+        "package": "jquery",
         "files": [
             {
-                "source": "jquery/dist/jquery.min.js"
+                "source": "dist/jquery.min.js"
             }            
         ]
     }

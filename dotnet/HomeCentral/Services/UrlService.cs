@@ -60,7 +60,8 @@ public class UrlService : IUrlService
     }
     public async Task Update(Linken url)
     {
-        var item = await dbContext.Linken.AddAsync(url);
+        //var item = await dbContext.Linken.AddAsync(url);
+        var item = dbContext.Linken.Update(url);
         var resultaat = await dbContext.SaveChangesAsync();
     }
 }

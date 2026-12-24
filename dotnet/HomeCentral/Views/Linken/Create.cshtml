@@ -1,21 +1,23 @@
 ﻿@*
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
 @model HomeCentral.Data.Entities.Linken
 <h3>Link invoegen</h3>
 <form method="post" asp-action="create">
     <div>
-        <label hidden>Id</label><input asp-for="@Model.Id" />
-        <label>Name</label><input asp-for="@Model.Name" />
-        <label>Url</label><input asp-for="@Model.Url" />
-        <label>Active</label><input asp-for="@Model.Active" />
+        <label for="Id" hidden>Id</label><input asp-for="@Model.Id" label-for="id" hidden/>
+        <label for="Name">@Localizer["Name"]</label><input asp-for="@Model.Name" label-for="Name"/>
+        <label for="Url">@Localizer["Url"]</label><input asp-for="@Model.Url" label-for="Url" />
+        <label for="Active">@Localizer["Active"]</label><input asp-for="@Model.Active" label-for="Active"/>
     </div>
-<div>
+<div class="d-grid">
     <span asp-validation-for="@Model.Name" class="text-danger"></span>
     <span asp-validation-for="@Model.Url" class="text-danger"></span>
     <span asp-validation-for="@Model.Active" class="text-danger"></span>
 </div>
-    <button id="id" type="submit">Toevoegen</button>
+    <button id="id" type="submit">@Localizer["Add"]</button>
 </form>
 
 @{

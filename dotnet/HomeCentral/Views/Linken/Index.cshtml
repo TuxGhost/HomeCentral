@@ -1,7 +1,6 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Home_Central.Resources
-@using Microsoft.AspNetCore.Localization
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 @inject IHtmlLocalizer<SharedResource> SharedLocalizer
@@ -21,12 +20,21 @@
             <tr class="d-lg-table-row">            
                 <td class="col col-1" hidden>@text.Id</td>
                 <td class="col col-3"><a href="@text.Url" target="_blank">@text.Name</a></td>
-                <td class="col col-3">@text.Active</td>                 
+                <td class="col col-3">
+                        @if (text.Active == true)
+                        {
+                            @Localizer["Active"]
+                        }
+                        else
+                        {
+                            @Localizer["Inactive"]
+                        }
+                </td>                 
             <td>
                 @if (SignInManager.IsSignedIn(User))
             {
-                <button type="submit" onclick="location='@Url.Action("Edit", "Linken", @text)'" class="btn btn-outline-primary">Tekst blok aanpassen</button>
-                <button type="submit" onclick="location='@Url.Action("Delete", "Linken", new { id = text.Id }) '" class="btn btn-outline-primary">Delete blok</button>
+                <button type="submit" onclick="location='@Url.Action("Edit", "Linken", new {Id = @text.Id })'" class="btn btn-outline-primary">@Localizer["ChangeTextBlock"]</button>
+                <button type="submit" onclick="location='@Url.Action("Delete", "Linken", new { id = text.Id }) '" class="btn btn-outline-primary">@Localizer["DeleteTextBlock"]</button>
             }
             </td>
             
@@ -34,7 +42,7 @@
         }
         </table>
     }
-    <button type="submit" onclick="location='@Url.Action("Create", "Linken")'" class="btn btn-outline-primary">Link invoegen</button>
+    <button type="submit" onclick="location='@Url.Action("Create", "Linken")'" class="btn btn-outline-primary">@Localizer["InsertLink"]</button>
 </div>
 
 @if (SignInManager.IsSignedIn(User))

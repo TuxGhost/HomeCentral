@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
     root: './src',
     build: {
-        outDir: '../Home Central/wwwroot/dist',
+        outDir: '../dotnet/HomeCentral/wwwroot/dist',
         emptyOutDir: true,
         lib: {
             entry: './js/main.js',

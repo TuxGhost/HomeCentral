@@ -62,7 +62,8 @@ public class LinkenController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public ActionResult Create(Linken link)
-    {
+    {        
+        ModelState.Remove("Id");
         if (ModelState.IsValid)
         {           
             _urlService.Post(link);
@@ -71,17 +72,27 @@ public class LinkenController : Controller
     }
 
     // GET: LinkenController/Edit/5
-    public ActionResult Edit(Linken link)
+    [HttpGet]    
+    public  async Task<ActionResult> Edit(int Id)
     {
-        //Linken link = _urlService.GetUrlAsync(id).Result!;        
-        return View(nameof(Create),link);
+        Linken? url =  await _urlService.GetUrlAsync(Id);
+        if(url != null)
+        {
+            return View(nameof(Edit), url);
+        }
+        else
+        {
+            return View(nameof(Index));
+        }        
     }
 
     // POST: LinkenController/Edit/5
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public ActionResult Edit(int id, IFormCollection collection)
+    public ActionResult Edit(Linken link)
     {
+        if (ModelState.IsValid){
+            _urlService.Update(link);
+        }
         try
         {
             return RedirectToAction(nameof(Index));
@@ -91,6 +102,8 @@ public class LinkenController : Controller
             return View();
         }
     }
+    
+        
 
     // GET: LinkenController/Delete/5
     public ActionResult Delete(int id)

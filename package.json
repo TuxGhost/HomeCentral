@@ -5,7 +5,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy-lib": "node ./tools/deploy-libraries/deploy.js 'dotnet/homecentral/wwwroot/dist'"
+    "deploy-lib": "node ./tools/deploy-libraries/deploy.js dotnet/homecentral/wwwroot/dist"
   },
   "devDependencies": {
     "sass": "^1.108.2",
@@ -14,7 +14,7 @@
   "dependencies": {
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.9",
-    "jquery": "^4.0.0"
+    "jquery": "^3.8.0"
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true

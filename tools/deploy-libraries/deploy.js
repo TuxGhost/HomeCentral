@@ -15,12 +15,15 @@ if(!destination){
         if(config){
             for(const library of config.libraries){
                 for(const file of library.files){
+                    let fns = file.source.split("/").at(-1);
                     const source = path.join(root,'node_modules',library.package,file.source);                    
                     if(source){
-                        const target = path.join(root,destination)                        
+                        const full_destination = destination + '/' + fns;
+                        const target = path.join(root,full_destination);
+                        console.log(source);
                         console.log(target);
                         await fs.mkdir(path.dirname(target), {recursive: true});
-                        //await fs.copyFile(source,target);
+                        await fs.copyFile(source,target);
                     }
                 }
             }
