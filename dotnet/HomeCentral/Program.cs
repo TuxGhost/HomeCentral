@@ -308,7 +308,7 @@ if (logging == "true")
     );
 }
 
-builder.Services.AddTransient<IHomeService, HomeService>();
+builder.Services.AddScoped<IHomeService, HomeService>();
 builder.Services.AddScoped<IUrlService, UrlService>();
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();

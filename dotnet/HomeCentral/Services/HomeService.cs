@@ -1,6 +1,8 @@
 ﻿using Home_Central.Data;
 using Home_Central.Data.Entities;
+using HomeCentral.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Immutable;
 
 namespace Home_Central.Services;
 
@@ -8,6 +10,7 @@ public class HomeService : IHomeService
 {
     private readonly HomeDbContext context;
     private readonly ILogger<HomeService> logger;
+    private IEnumerable<Linken>? linken;
     public HomeService(HomeDbContext context,ILogger<HomeService> logger) 
     {
         this.context = context;
@@ -38,6 +41,12 @@ public class HomeService : IHomeService
     {
             var result = await context.HomeTexts.ToListAsync();
             return result;
+    }
+    public async Task<IEnumerable<Linken>> GetLinken()
+    {
+        if(linken != null)
+            linken = await context.Linken.ToListAsync();
+        return linken??new List<Linken>();
     }
 
     public async Task PostHomeText(HomeText text)

@@ -1,6 +1,9 @@
 ﻿using Home_Central.Data.Entities;
 using Home_Central.Models;
 using Home_Central.Services;
+using HomeCentral.Data.Entities;
+using HomeCentral.Dto;
+using HomeCentral.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -12,18 +15,27 @@ namespace Home_Central.Controllers
         private readonly IConfiguration? config;
         private readonly ILogger<HomeController> _logger;
         private readonly IHomeService _homeService;
+        private readonly IUrlService _urlServcie;
 
-        public HomeController(ILogger<HomeController> logger,IHomeService homeService,IConfiguration config)
+        public HomeController(ILogger<HomeController> logger,IHomeService homeService,IConfiguration config,IUrlService urlService)
         {
             _logger = logger;
             _homeService = homeService;
-            config = this.config;
+            _urlServcie = urlService;
+            config = this.config!;
         }
-
+/// <summary>
+/// Index page
+/// </summary>
+/// <returns></returns>
         public async Task<IActionResult> Index()
         {
-            var result = await _homeService.GetHomeTextsAsync();
-            return View(result);
+            HomePageModel hpm = new()
+            {
+                HomeTextTable = await _homeService.GetHomeTextsAsync() ?? [],
+                LinkTable = (await _urlServcie.GetURLAsync()) ?? []
+            };            
+            return View(hpm);
         }
         [Authorize]
         public IActionResult NieuweText()

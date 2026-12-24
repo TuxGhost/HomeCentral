@@ -2,16 +2,17 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Home_Central.Resources
 @using Microsoft.AspNetCore.Localization
+@using HomeCentral.Dto;
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 @inject IHtmlLocalizer<SharedResource> SharedLocalizer
 @inject IViewLocalizer Localizer
-@model IEnumerable<Home_Central.Data.Entities.HomeText>
+@model HomePageModel
 @{
     ViewData["Title"] = "Home Page";
 }
 
-@if (Model == null || Model!.Count() == 0)
+@if (Model.HomeTextTable.Count() == 0)
 {      
     <div>
         <p>Ik ben een IT-professional met een passie voor applicatie ontwikkeling en nieuwe technologiën</p>
@@ -30,35 +31,62 @@
     </div>
 }
 
-<p></p>
-<div>
     @if (SignInManager.IsSignedIn(User))
     {
         <button type="submit" onclick="location='@Url.Action("NieuweText","Home")'" class="btn btn-outline-primary">@Localizer["CreateText"]</button>
     }
+<div class="container container-fluid">
     @if (Model != null)
     {
-        @foreach (var text in Model)
+        @foreach (var text in Model.HomeTextTable)
         {
-            <div class="row-cols-xxl-auto">
-                @if (text.IsActive)
-                {
-                    <p>@text.Body</p>
-                } else
-                {
-                    <p class="text-decoration-line-through"> @text.Body</p>
-                }                                
+            <div class="row">
+                
                 @if (SignInManager.IsSignedIn(User))
                 {
-                        <button type="submit" onclick="location='@Url.Action("EditText","Home",@text)'" class="btn btn-outline-primary">Tekst blok aanpassen</button>
-                        <button type="submit" onclick="location='@Url.Action("DeleteText","Home",@text)'" class="btn btn-outline-primary">Delete blok</button>
-                }                
+                    <div class="col col-8">
+                        @if (text.IsActive)
+                        {
+                            <p>@text.Body</p>
+                        }
+                        else
+                        {
+                            <p class="text-decoration-line-through"> @text.Body</p>
+                        }
+                    </div>
+                    <div class="col col-2" >
+                        <div class="row">
+                        <button type="submit" onclick="location='@Url.Action("EditText","Home",@text)'" class="btn btn-outline-primary col">Tekst blok aanpassen</button>
+                        </div>
+                        <div class="row">
+                        <button type="submit" onclick="location='@Url.Action("DeleteText","Home",@text)'" class="btn btn-outline-primary col">Delete blok</button>
+                        </div>
+                    </div>                    
+                }
+                else
+                {
+                    <div class="col">
+                        @if (text.IsActive)
+                        {
+                            <p>@text.Body</p>
+                        }
+                        else
+                        {
+                            <p class="text-decoration-line-through"> @text.Body</p>
+                        }
+                    </div>
+                }
             </div>
         }
     }
 </div>
-<button type="submit" onclick='location="https://cv.peterkuda.be"' class="btn btn-outline-primary">Link naar mijn volledige curriculum vitae</button>
+<div>    
+    @foreach (var item in Model?.LinkTable??[])
+    {
+        <button type="submit" onclick='location="@item.Url"' class="btn btn-outline-primary">@item.Name</button>
+    }        
 @if (SignInManager.IsSignedIn(User))
 {
     <button type="submit" onclick="location='@Url.Action("Index","WoningVerbruik")'" class="btn btn-outline-primary">Woning verbruik</button>
 }
+</div>
